@@ -31,6 +31,7 @@ mod delayed_entry_smoothing_start_4589;
 mod explicit_length_scale_pinned_every_family_3020;
 #[cfg(test)]
 mod firth_learned_length_scale;
+mod timing_search_hessian;
 #[cfg(test)]
 mod fit_data_boundary;
 #[cfg(test)]

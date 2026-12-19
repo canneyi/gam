@@ -1381,7 +1381,7 @@ pub(crate) fn fit_binomial_mean_wiggle_terms_with_selected_basis(
         .with_hessian(Derivative::Analytic)
         // #2359: the family gradient consumes derivatives through order three;
         // reserve its order-four Hessian for the terminal mint certificate.
-        .with_prefer_gradient_only(true)
+        .with_prefer_gradient_only(std::env::var_os("GAM_SEARCH_HESSIAN").is_none())
         .with_psi_dim(theta_dim - rho_dim)
         .with_tolerance(options.outer_tol)
         .with_max_iter(options.outer_max_iter)
@@ -1448,9 +1448,24 @@ pub(crate) fn fit_binomial_mean_wiggle_terms_with_selected_basis(
             state.last_eval = None;
         });
 
-    let outer = problem
-        .run(&mut obj, "binomial mean wiggle exact spatial hyper")
-        .map_err(|e| e.to_string())?;
+    let started = std::time::Instant::now();
+    let outer = problem.run(&mut obj, "binomial mean wiggle exact spatial hyper");
+    eprintln!(
+        "[TIMING] site=b2 hessian_search={} secs={:.3} {}",
+        std::env::var_os("GAM_SEARCH_HESSIAN").is_some(),
+        started.elapsed().as_secs_f64(),
+        match &outer {
+            Ok(r) => format!(
+                "value={:.12e} iters={} plan={:?} converged={}",
+                r.final_value,
+                r.iterations,
+                r.plan_used,
+                r.converged()
+            ),
+            Err(e) => format!("err={e}"),
+        }
+    );
+    let outer = outer.map_err(|e| e.to_string())?;
     if !outer.converged() {
         return Err(GamlssError::NumericalFailure { reason: format!(
             "binomial mean wiggle exact spatial hyper did not converge after {} iterations (final_objective={:.6e}, final_grad_norm={})",

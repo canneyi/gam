@@ -2742,7 +2742,7 @@ where
     // by gradients doesn't need it. It stays declared for the certificate, which evaluates it once
     // (#979). The search of one model above follows the exact curvature: 19 Gaussian Matérn fits took
     // 31 s with 826 evaluations, where gradients alone took 67 s with 4,493.
-    .with_prefer_gradient_only(true);
+    .with_prefer_gradient_only(std::env::var_os("GAM_SEARCH_HESSIAN").is_none());
     let problem = walk_signals.subscribe(problem);
 
     // Helper: collect specs and designs from cache into owned Vecs for closure calls.
@@ -2854,7 +2854,18 @@ where
 
         // The outer search's verdict stays typed: a search whose every seed was
         // refused is not the same failure as one that started and stalled.
-        problem.run_certified(&mut obj, "n-block exact-joint spatial")
+        let started = std::time::Instant::now();
+        let outcome = problem.run_certified(&mut obj, "n-block exact-joint spatial");
+        eprintln!(
+            "[TIMING] site=b1 hessian_search={} secs={:.3} {}",
+            std::env::var_os("GAM_SEARCH_HESSIAN").is_some(),
+            started.elapsed().as_secs_f64(),
+            match &outcome {
+                Ok(r) => format!("value={:.12e} iters={}", r.final_value(), r.iterations()),
+                Err(e) => format!("err={e}"),
+            }
+        );
+        outcome
     };
     let mut outcome = search(problem.clone(), &mut state);
 
