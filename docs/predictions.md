@@ -65,8 +65,8 @@ full = model.predict(new, interval="conformal", training_data=train, conformal_l
 
 | Column | Meaning |
 | --- | --- |
-| `posterior_mean` | The prediction and the curve to draw: the mean response, averaged over the uncertainty in the coefficients. Under a straight link the default averages over the smoothing parameters too, and the default interval is centred on it. |
-| `mean_plugin` | The mean at the coefficients of the best smoothing parameters. It differs from `posterior_mean` under a curved link, and under a straight link where the default averages over the smoothing parameters: in weak data it can be a straight line while `posterior_mean` keeps a bend that the data still allow. |
+| `posterior_mean` | The prediction and the curve to draw: the mean response, averaged over the uncertainty in the coefficients. Under a straight link it is by default averaged over the smoothing parameters too, where the fit has a smoothing-corrected covariance, and the default interval is centred on it. |
+| `mean_plugin` | The mean at the coefficients of the best smoothing parameters. It differs from `posterior_mean` under a curved link, and by default under a straight link too, where `posterior_mean` is averaged over the smoothing parameters: in weak data `mean_plugin` can then be a straight line while `posterior_mean` keeps a bend that the data still allow. |
 | `linear_predictor_plugin` | The linear predictor at the coefficients of the best smoothing parameters. |
 | `posterior_mean_standard_error` | Standard error on the response scale. |
 | `linear_predictor_standard_error` | Standard error of the linear predictor. |

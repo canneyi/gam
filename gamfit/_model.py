@@ -177,14 +177,15 @@ class Model:
             ``id_column`` or ``return_type`` it is a table:
 
             * ``posterior_mean``: the prediction, averaged over the uncertainty in the
-              coefficients, and the curve to draw. Under a straight link the default averages over
-              the smoothing parameters too, and the default interval is centred on it. The plain
-              call returns this column.
+              coefficients, and the curve to draw. Under a straight link it is by default averaged
+              over the smoothing parameters too, where the fit has a smoothing-corrected
+              covariance, and the default interval is centred on it. The plain call returns this
+              column.
             * ``linear_predictor_plugin`` and ``mean_plugin``: linear predictor and mean at the
               coefficients of the best smoothing parameters. ``posterior_mean`` differs from this
-              mean under a curved link, and under a straight link where the default averages over
-              the smoothing parameters: in weak data ``mean_plugin`` can be a straight line while
-              ``posterior_mean`` keeps a bend that the data still allow.
+              mean under a curved link, and by default under a straight link too, where it is
+              averaged over the smoothing parameters: in weak data ``mean_plugin`` can then be a
+              straight line while ``posterior_mean`` keeps a bend that the data still allow.
             * with ``interval``: ``posterior_mean_lower``, ``posterior_mean_upper``,
               ``posterior_mean_standard_error`` and ``linear_predictor_standard_error``.
             * with ``"conformal"`` and ``training_data``: also ``conformal_certificate``, which is
